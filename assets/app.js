@@ -2225,9 +2225,6 @@
   let miaodaData = [];
   let miaodaSelected = new Set();
 
-  const MIAODA_API = 'https://miaoda-search.patime.workers.dev';
-    console.log('[MIAODA] API URL:', MIAODA_API);
-
   async function handleMiaodaSearch() {
     const keyword = el.miaodaKeyword.value.trim();
     if (!keyword) {
@@ -2240,22 +2237,28 @@
     el.miaodaSearchBtn.disabled = true;
 
     try {
-      const response = await fetch(`${MIAODA_API}?keyword=${encodeURIComponent(keyword)}`);
-      const data = await response.json();
+      // 直接从秒哒获取HTML并解析
+      const response = await fetch(`https://www.miaoda.cn/?keyword=${encodeURIComponent(keyword)}`, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      
+      const html = await response.text();
+      const results = parseMiaodaHTML(html);
 
       el.miaodaSearchBtn.disabled = false;
 
-      if (!data.success) {
-        el.miaodaStatus.textContent = `搜索失败：${data.error || '请稍后重试'}`;
-        return;
-      }
-
-      if (!data.results || data.results.length === 0) {
+      if (results.length === 0) {
         el.miaodaStatus.textContent = `未找到与「${keyword}」相关的作品，请尝试其他关键字。`;
         return;
       }
 
-      miaodaData = data.results;
+      miaodaData = results;
       miaodaSelected = new Set();
       renderMiaodaList();
       el.miaodaStatus.textContent = `已找到 ${miaodaData.length} 个作品，请勾选要导入的。`;
@@ -2265,6 +2268,36 @@
       el.miaodaSearchBtn.disabled = false;
       el.miaodaStatus.textContent = "搜索失败，请稍后重试";
     }
+  }
+
+  function parseMiaodaHTML(html) {
+    const results = [];
+    const seen = new Set();
+
+    // 解析SSR渲染的应用卡片
+    const appItemRegex = /<a\s+href="(\/apps\/app-[^"]+)"\s+class="app-item"[^>]*>[\s\S]*?<h3>([^<]+)<\/h3>[\s\S]*?<p>([^<]*)<\/p>/g;
+    let match;
+
+    while ((match = appItemRegex.exec(html)) !== null && results.length < 30) {
+      const href = match[1];
+      const title = match[2]?.trim() || '';
+      const desc = match[3]?.trim() || '';
+      
+      const appId = href.match(/app-([a-zA-Z0-9]+)/)?.[1] || '';
+      const key = title.toLowerCase();
+      
+      if (title && !seen.has(key)) {
+        seen.add(key);
+        results.push({
+          id: appId,
+          name: title,
+          project: desc || title,
+          img: ''
+        });
+      }
+    }
+
+    return results;
   }
 
   function renderMiaodaList() {
