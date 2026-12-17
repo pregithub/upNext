@@ -1703,6 +1703,187 @@ body:not(.is-muted) .icon-mute {
   margin-top: 10px;
 }
 
+/* ---------- 秒哒导入面板 ---------- */
+.miaoda-panel {
+  margin-bottom: 16px;
+  border: 1px solid rgba(243, 200, 106, 0.22);
+  border-radius: 14px;
+  background: rgba(243, 200, 106, 0.035);
+  overflow: hidden;
+}
+
+.miaoda-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 15px;
+  border-bottom: 1px solid rgba(243, 200, 106, 0.12);
+  background: rgba(243, 200, 106, 0.06);
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.miaoda-icon {
+  font-size: 14px;
+}
+
+.miaoda-close {
+  margin-left: auto;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: var(--muted-2);
+  background: transparent;
+  font-size: 12px;
+  transition: 0.18s ease;
+}
+
+.miaoda-close:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.miaoda-body {
+  padding: 14px 15px 16px;
+}
+
+.miaoda-search {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.miaoda-search .text-input {
+  flex: 1;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9px;
+  color: var(--ink);
+  background: rgba(4, 7, 14, 0.4);
+  font-size: 12px;
+}
+
+.miaoda-search .text-input:focus {
+  border-color: rgba(243, 200, 106, 0.5);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(243, 200, 106, 0.08);
+}
+
+.miaoda-status {
+  margin: 12px 0 10px;
+  color: var(--muted-2);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+.miaoda-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.miaoda-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(243, 200, 106, 0.24) transparent;
+}
+
+.miaoda-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.miaoda-list::-webkit-scrollbar-thumb {
+  border-radius: 6px;
+  background: rgba(243, 200, 106, 0.22);
+}
+
+.miaoda-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.miaoda-item:hover {
+  border-color: rgba(243, 200, 106, 0.18);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.miaoda-thumb {
+  width: 52px;
+  height: 66px;
+  flex: none;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #101421;
+}
+
+.miaoda-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.miaoda-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.miaoda-name {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.miaoda-project {
+  color: var(--muted-2);
+  font-size: 10.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.miaoda-check {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  color: transparent;
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 12px;
+  transition: 0.18s ease;
+}
+
+.miaoda-item.is-selected .miaoda-check {
+  color: var(--gold);
+  border-color: rgba(243, 200, 106, 0.5);
+  background: rgba(243, 200, 106, 0.15);
+}
+
 /* ---------- 设置 ---------- */
 .settings-body {
   display: flex;
