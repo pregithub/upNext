@@ -108,8 +108,6 @@
     miaodaSearchBtn: $("#miaodaSearchBtn"),
     miaodaStatus: $("#miaodaStatus"),
     miaodaList: $("#miaodaList"),
-    miaodaFetchBtn: $("#miaodaFetchBtn"),
-    miaodaImportBtn: $("#miaodaImportBtn"),
 
     settingsModal: $("#settingsModal"),
     settingTitle: $("#settingTitle"),
@@ -2013,12 +2011,7 @@
       }
     });
 
-    if (el.miaodaFetchBtn) {
-      el.miaodaFetchBtn.addEventListener("click", importMiaodaWorks);
-    }
-    if (el.miaodaImportBtn) {
-      el.miaodaImportBtn.addEventListener("click", confirmMiaodaImport);
-    }
+    
 
     el.rosterList.addEventListener("click", (event) => {
       const actionButton = event.target.closest("[data-act]");
@@ -2227,10 +2220,12 @@
   }
 
   /* ---------------------------------------------------------
-     秒哒广场导入
+     秒哒广场导入 - 纯前端方案
      --------------------------------------------------------- */
   let miaodaData = [];
   let miaodaSelected = new Set();
+
+  const MIAODA_API = 'https://miaoda-api.vercel.app/api/search';
 
   async function handleMiaodaSearch() {
     const keyword = el.miaodaKeyword.value.trim();
@@ -2240,72 +2235,34 @@
       return;
     }
 
-    const searchUrl = `https://www.miaoda.cn/?keyword=${encodeURIComponent(keyword)}`;
-    el.miaodaStatus.textContent = `正在打开秒哒广场搜索页…`;
+    el.miaodaStatus.textContent = `正在搜索「${keyword}」...`;
     el.miaodaSearchBtn.disabled = true;
 
     try {
-      if (window.bsk && typeof window.bsk.open === "function") {
-        await window.bsk.open(searchUrl);
-      } else if (window.open) {
-        window.open(searchUrl, "_blank");
-      }
-      el.miaodaStatus.innerHTML = `已打开秒哒搜索页「<strong>${escapeHtml(keyword)}</strong>」。<br>等作品加载后，点击下方「获取作品」按钮。`;
-      el.miaodaSearchBtn.disabled = false;
-    } catch (error) {
-      console.error("[miaoda] 打开搜索页失败", error);
-      el.miaodaStatus.textContent = "打开秒哒失败，请手动打开搜索页后点击获取作品。";
-      el.miaodaSearchBtn.disabled = false;
-    }
-  }
+      const response = await fetch(`${MIAODA_API}?keyword=${encodeURIComponent(keyword)}`);
+      const data = await response.json();
 
-  async function importMiaodaWorks() {
-    try {
-      if (!window.bsk || typeof window.bsk.evaluate !== "function") {
-        showToast("需要使用 BS 浏览器扩展来导入秒哒作品", 4000);
+      el.miaodaSearchBtn.disabled = false;
+
+      if (!data.success) {
+        el.miaodaStatus.textContent = `搜索失败：${data.error || '请稍后重试'}`;
         return;
       }
 
-      el.miaodaStatus.textContent = "正在获取秒哒作品列表…";
-
-      const script = `
-        (() => {
-          const items = document.querySelectorAll('.work-item, .project-item, [class*="work"], [class*="project"]');
-          if (!items.length) {
-            const cards = document.querySelectorAll('.card, .item, [class*="card"]');
-            return Array.from(cards).map(card => {
-              const img = card.querySelector('img')?.src || '';
-              const title = card.querySelector('h3, h4, .title, [class*="title"]')?.textContent?.trim() || '';
-              const author = card.querySelector('.author, .name, [class*="author"]')?.textContent?.trim() || '';
-              const id = card.dataset?.id || card.dataset?.workId || '';
-              return { img, name: author || id, project: title, id };
-            });
-          }
-          return Array.from(items).map(item => {
-            const img = item.querySelector('img')?.src || '';
-            const title = item.querySelector('h3, h4, .title, [class*="title"]')?.textContent?.trim() || '';
-            const author = item.querySelector('.author, .name, [class*="author"]')?.textContent?.trim() || '';
-            const id = item.dataset?.id || item.dataset?.workId || '';
-            return { img, name: author || id, project: title, id };
-          }).filter(item => item.img || item.project);
-        })()
-      `;
-
-      const result = await window.bsk.evaluate({ script, unverified: true });
-
-      if (!result || !result.value || !Array.isArray(result.value) || result.value.length === 0) {
-        el.miaodaStatus.textContent = "未找到作品，请确保秒哒搜索页已加载完成。";
+      if (!data.results || data.results.length === 0) {
+        el.miaodaStatus.textContent = `未找到与「${keyword}」相关的作品，请尝试其他关键字。`;
         return;
       }
 
-      miaodaData = result.value;
+      miaodaData = data.results;
       miaodaSelected = new Set();
       renderMiaodaList();
-      el.miaodaStatus.textContent = `已获取 ${miaodaData.length} 个作品，请勾选要导入的。`;
+      el.miaodaStatus.textContent = `已找到 ${miaodaData.length} 个作品，请勾选要导入的。`;
 
     } catch (error) {
-      console.error("[miaoda] 获取作品失败", error);
-      el.miaodaStatus.textContent = "获取作品失败，请确保秒哒页面已加载。";
+      console.error("[miaoda] 搜索失败:", error);
+      el.miaodaSearchBtn.disabled = false;
+      el.miaodaStatus.textContent = "搜索失败，请稍后重试";
     }
   }
 
