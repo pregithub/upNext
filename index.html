@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070a14">
+  <meta name="description" content="学员路演随机抽签 H5：上传学员作品，随机抽取上台学员，并开启置顶路演倒计时。">
+  <title>学员路演抽签</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e19'/%3E%3Cpath d='M32 10l5.6 16.4L54 32l-16.4 5.6L32 54l-5.6-16.4L10 32l16.4-5.6z' fill='%23f3c86a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient-orb orb-a"></div>
+    <div class="ambient-orb orb-b"></div>
+    <div class="ambient-orb orb-c"></div>
+    <div class="ambient-grid"></div>
+    <div class="ambient-noise"></div>
+  </div>
+
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <span>✦</span>
+      </div>
+      <div class="brand-text">
+        <p class="brand-kicker">ROADSHOW · LIVE DRAW</p>
+        <h1 id="eventTitle">学员路演抽签</h1>
+      </div>
+    </div>
+
+    <nav class="top-actions" aria-label="页面操作">
+      <button id="soundBtn" class="icon-btn" type="button" title="关闭音效" aria-label="关闭音效">
+        <svg class="icon icon-sound" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5v5h3.2l4.3 3.4V6.1L7.2 9.5H4Z" fill="currentColor"/>
+          <path d="M15.2 8.6a4.7 4.7 0 0 1 0 6.8M17.8 6a8.2 8.2 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <svg class="icon icon-mute" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5v5h3.2l4.3 3.4V6.1L7.2 9.5H4Z" fill="currentColor"/>
+          <path d="m15.5 9.5 4.5 5m0-5-4.5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <button id="rosterBtn" class="tool-btn" type="button" aria-haspopup="dialog" aria-controls="rosterModal">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8.2 11.2a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6ZM2.9 19.4c.3-3 2.5-4.8 5.3-4.8s5 1.8 5.3 4.8M15.7 11.1a3 3 0 1 0 0-6M15.5 14.8c2.7-.3 5 1.2 5.6 4.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <span>名单</span>
+        <span id="rosterCount" class="tool-count">0</span>
+      </button>
+
+      <button id="settingsBtn" class="icon-btn" type="button" title="设置" aria-label="设置" aria-haspopup="dialog" aria-controls="settingsModal">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M19.1 13.4a7.8 7.8 0 0 0 0-2.8l2-1.5-2-3.4-2.4 1a8 8 0 0 0-2.4-1.4L14 2.8h-4l-.4 2.5A8 8 0 0 0 7.2 6.7l-2.4-1-2 3.4 2 1.5a7.7 7.7 0 0 0 0 2.8l-2 1.5 2 3.4 2.4-1a8 8 0 0 0 2.4 1.4l.4 2.5h4l.4-2.5a8 8 0 0 0 2.4-1.4l2.4 1 2-3.4-2.1-1.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <button id="fullscreenBtn" class="icon-btn" type="button" title="全屏展示" aria-label="全屏展示">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </nav>
+  </header>
+
+  <main class="stage-wrap">
+    <section class="stage-grid" id="stageGrid">
+      <div class="poster-area">
+        <div class="poster-glow" aria-hidden="true"></div>
+        <div class="poster-deck" id="posterDeck">
+          <div class="deck-card deck-3" id="deckCard3" aria-hidden="true"></div>
+          <div class="deck-card deck-2" id="deckCard2" aria-hidden="true"></div>
+          <div class="deck-card deck-1" id="deckCard1" aria-hidden="true"></div>
+
+          <article class="poster is-idle" id="poster" aria-label="抽签卡片">
+            <div class="poster-inner">
+              <img class="poster-bg" id="posterBg" alt="" aria-hidden="true">
+              <img class="poster-img" id="posterImg" alt="">
+              <div class="poster-shade" aria-hidden="true"></div>
+              <div class="poster-placeholder" id="posterPlaceholder" aria-hidden="true">
+                <span class="placeholder-orbit orbit-1"></span>
+                <span class="placeholder-orbit orbit-2"></span>
+                <span class="placeholder-mark">✦</span>
+                <span class="placeholder-text">作品海报</span>
+              </div>
+
+              <div class="poster-idle" id="posterIdle">
+                <span class="idle-label">THE NEXT ONE</span>
+                <span class="idle-q">?</span>
+                <p>下一位路演学员是——</p>
+              </div>
+
+              <div class="poster-meta" id="posterMeta" aria-hidden="true">
+                <span class="poster-meta-name" id="posterMetaName"></span>
+                <span class="poster-meta-project" id="posterMetaProject"></span>
+              </div>
+
+              <div class="poster-topline" aria-hidden="true">
+                <span class="live-pill"><i></i> LIVE</span>
+                <span class="poster-year">2026</span>
+              </div>
+              <div class="poster-stamp" id="posterStamp" aria-hidden="true">DRAW</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="poster-caption">
+          <span class="caption-line"></span>
+          <span id="posterCaption">学员作品 · 随机抽取</span>
+          <span class="caption-line"></span>
+        </div>
+      </div>
+
+      <div class="stage-copy">
+        <div class="intro" id="intro">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> STAGE DRAW · 2026</p>
+          <h2 class="intro-title">下一位，<br><span>闪亮登场</span></h2>
+          <p class="intro-sub">上传学员作品，随机决定出场顺序。<br>让每一次登台，都充满期待。</p>
+        </div>
+
+        <div class="welcome" id="welcome" aria-live="polite">
+          <div class="welcome-tag"><span>✦</span> 恭喜抽中</div>
+          <h2 class="welcome-title">
+            欢迎 <strong id="welcomeName">学员</strong>
+            带来 <em id="welcomeProject">《作品》</em>
+          </h2>
+          <p class="welcome-sub">上台路演 · 掌声有请</p>
+          <div class="welcome-rule" aria-hidden="true"></div>
+          <p class="welcome-note" id="welcomeNote">路演倒计时已同步至右上角，可开启置顶小窗。</p>
+        </div>
+
+        <div class="stage-actions">
+          <button class="draw-btn" id="drawBtn" type="button">
+            <span class="draw-btn-glow" aria-hidden="true"></span>
+            <span class="draw-btn-icon" aria-hidden="true">✦</span>
+            <span id="drawLabel">开始抽签</span>
+          </button>
+          <button class="pip-cta" id="stagePipBtn" type="button" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4.5" width="18" height="15" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/>
+              <rect x="12.5" y="11.5" width="6.5" height="5.5" rx="1.2" fill="currentColor" opacity=".85"/>
+            </svg>
+            <span>置顶计时</span>
+          </button>
+        </div>
+
+        <p class="stage-hint" id="stageHint">点击按钮，随机抽取一位学员</p>
+
+        <div class="round-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="roundStatus">本轮尚未开始</span>
+          <span class="status-sep" aria-hidden="true">/</span>
+          <span id="roundRemain">共 0 位学员</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-foot">
+    <span>SPACE 抽签</span>
+    <span>F 全屏</span>
+    <span>作品与名单仅保存在本机浏览器</span>
+  </footer>
+
+  <aside class="timer-widget" id="timerWidget" aria-label="路演倒计时" hidden>
+    <div class="timer-head">
+      <span class="timer-live"><i></i> 路演倒计时</span>
+      <div class="timer-head-actions">
+        <button class="chip-btn chip-gold" id="pipBtn" type="button" title="开启悬浮置顶小窗">置顶</button>
+        <button class="timer-fold" id="timerFold" type="button" title="收起倒计时" aria-label="收起倒计时">−</button>
+      </div>
+    </div>
+
+    <div class="timer-body" id="timerBody">
+      <div class="timer-time" id="timerTime">05:00</div>
+      <div class="timer-progress" aria-hidden="true"><span id="timerBar"></span></div>
+      <div class="timer-person">
+        <strong id="timerName">抽签中…</strong>
+        <span id="timerProject">即将揭晓</span>
+      </div>
+      <div class="timer-tools">
+        <button class="chip-btn" id="timerToggle" type="button">开始</button>
+        <button class="chip-btn" id="timerAdd" type="button">+1 分钟</button>
+        <span class="pip-state" id="pipState">未置顶</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ===================== 名单弹窗 ===================== -->
+  <div class="modal" id="rosterModal" role="dialog" aria-modal="true" aria-labelledby="rosterTitle" hidden>
+    <div class="modal-backdrop" data-close="rosterModal"></div>
+    <div class="modal-card modal-wide">
+      <header class="modal-head">
+        <div>
+          <p class="modal-kicker">ROSTER</p>
+          <h2 id="rosterTitle">学员与作品</h2>
+          <p class="modal-desc">上传作品图片，补全姓名和作品名称。图片名若是「姓名-作品名」会自动拆分。</p>
+        </div>
+        <button class="modal-close" type="button" data-close="rosterModal" aria-label="关闭名单">✕</button>
+      </header>
+
+      <div class="modal-body" id="rosterBody">
+        <div class="import-bar">
+          <button class="solid-mini" id="bulkUploadBtn" type="button">
+            <span class="mini-plus">＋</span> 批量上传作品图片
+          </button>
+          <button class="ghost-mini" id="addRowBtn" type="button">添加空白行</button>
+          <button class="ghost-mini" id="demoBtn" type="button">载入示例</button>
+          <button class="ghost-mini" id="miaodaBtn" type="button">从秒哒导入</button>
+          <button class="ghost-mini danger" id="clearBtn" type="button">清空名单</button>
+          <span class="import-progress" id="importProgress"></span>
+        </div>
+        <p class="drop-tip" id="dropTip">支持一次多选图片，也可以把图片直接拖进这里 · 建议使用 3:4 竖版海报</p>
+
+        <div class="miaoda-panel" id="miaodaPanel" hidden>
+          <div class="miaoda-header">
+            <span class="miaoda-icon">⚡</span>
+            <span>秒哒广场导入</span>
+            <button class="miaoda-close" id="miaodaClose" type="button">✕</button>
+          </div>
+          <div class="miaoda-body">
+            <div class="miaoda-search">
+              <input class="text-input" id="miaodaKeyword" type="text" placeholder="输入关键字搜索秒哒作品，如：AI创客家崇州">
+              <button class="solid-mini" id="miaodaSearchBtn" type="button">搜索</button>
+            </div>
+            <div class="miaoda-status" id="miaodaStatus">输入关键字点击「搜索」后会自动打开秒哒广场搜索页，等作品加载后再点击「获取作品」按钮。</div>
+            <div class="miaoda-actions">
+              <button class="ghost-mini" id="miaodaFetchBtn" type="button">获取作品</button>
+              <button class="ghost-mini" id="miaodaImportBtn" type="button">导入选中</button>
+            </div>
+            <div class="miaoda-list" id="miaodaList"></div>
+          </div>
+        </div>
+
+        <div class="roster-list" id="rosterList"></div>
+
+        <div class="roster-empty" id="rosterEmpty" hidden>
+          <div class="empty-icon">✦</div>
+          <p>还没有学员作品</p>
+          <span>点击「批量上传作品图片」开始，图片会保存在本机浏览器里。</span>
+          <button class="solid-mini" id="emptyUploadBtn" type="button">上传作品图片</button>
+        </div>
+      </div>
+
+      <footer class="modal-foot">
+        <div class="modal-foot-info">
+          <span id="rosterSummary">共 0 位学员</span>
+          <span class="foot-dot">·</span>
+          <span>自动保存</span>
+        </div>
+        <div class="modal-foot-actions">
+          <button class="ghost-mini" id="resetDrawnBtn" type="button">重置抽签记录</button>
+          <button class="solid-mini" type="button" data-close="rosterModal">完成</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ===================== 设置弹窗 ===================== -->
+  <div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+    <div class="modal-backdrop" data-close="settingsModal"></div>
+    <div class="modal-card modal-narrow">
+      <header class="modal-head">
+        <div>
+          <p class="modal-kicker">SETTINGS</p>
+          <h2 id="settingsTitle">抽签设置</h2>
+          <p class="modal-desc">修改后即时生效，并自动保存在本机。</p>
+        </div>
+        <button class="modal-close" type="button" data-close="settingsModal" aria-label="关闭设置">✕</button>
+      </header>
+
+      <div class="modal-body settings-body">
+        <label class="field">
+          <span class="field-label">活动标题</span>
+          <input class="text-input" id="settingTitle" type="text" maxlength="30" placeholder="学员路演抽签">
+        </label>
+
+        <div class="field">
+          <span class="field-label">路演时长</span>
+          <div class="duration-row">
+            <button class="duration-chip" type="button" data-minutes="3">3 分钟</button>
+            <button class="duration-chip" type="button" data-minutes="5">5 分钟</button>
+            <button class="duration-chip" type="button" data-minutes="8">8 分钟</button>
+            <button class="duration-chip" type="button" data-minutes="10">10 分钟</button>
+            <div class="custom-duration">
+              <input id="settingMinutes" type="number" min="1" max="60" step="1" inputmode="numeric" aria-label="自定义路演分钟数">
+              <span>分钟</span>
+            </div>
+          </div>
+        </div>
+
+        <label class="switch-row">
+          <span>
+            <strong>自动开启置顶小窗</strong>
+            <small>抽签时自动弹出悬浮计时窗，浮在其他网页和工具上方。<br>需要 Chrome / Edge 116 及以上版本。</small>
+          </span>
+          <input id="settingAutoPip" type="checkbox">
+          <i class="switch" aria-hidden="true"></i>
+        </label>
+
+        <label class="switch-row">
+          <span>
+            <strong>抽签揭晓后自动开始计时</strong>
+            <small>默认关闭：抽中后，等你点击计时器上的「开始」再计时，方便先邀请学员上台。<br>开启后：揭晓时自动开始，不需要再点一次。</small>
+          </span>
+          <input id="settingAutoStart" type="checkbox">
+          <i class="switch" aria-hidden="true"></i>
+        </label>
+
+        <label class="switch-row">
+          <span>
+            <strong>不重复抽取</strong>
+            <small>本轮已经抽中的学员不会再次出现，全部抽完自动开启新一轮。</small>
+          </span>
+          <input id="settingNoRepeat" type="checkbox">
+          <i class="switch" aria-hidden="true"></i>
+        </label>
+
+        <label class="switch-row">
+          <span>
+            <strong>抽签音效</strong>
+            <small>旋转时的轻点声和揭晓时的提示音。</small>
+          </span>
+          <input id="settingSound" type="checkbox">
+          <i class="switch" aria-hidden="true"></i>
+        </label>
+      </div>
+
+      <footer class="modal-foot">
+        <div class="modal-foot-info"><span id="pipSupport"></span></div>
+        <button class="solid-mini" type="button" data-close="settingsModal">完成</button>
+      </footer>
+    </div>
+  </div>
+
+  <input type="file" id="bulkInput" accept="image/*" multiple hidden>
+  <input type="file" id="rowImageInput" accept="image/*" hidden>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
