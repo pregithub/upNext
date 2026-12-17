@@ -81,7 +81,7 @@ function parseResults(html, keyword) {
     
     if (!alt || alt.length < 2 || alt.length > 40) continue;
     if (!src || src.startsWith('data:') || src.includes('logo') || src.includes('icon')) continue;
-    if (!src.includes('miaoda') && !src.includes('bos') && !src.includes('cloud') && !src.includes('baidu'))) continue;
+    if (!src.includes('miaoda') && !src.includes('bos') && !src.includes('cloud') && !src.includes('baidu')) continue;
     
     const key = alt.toLowerCase();
     if (seen.has(key)) continue;

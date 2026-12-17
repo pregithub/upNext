@@ -2225,7 +2225,8 @@
   let miaodaData = [];
   let miaodaSelected = new Set();
 
-  const MIAODA_API = 'https://miaoda-api.vercel.app/api/search';
+  const MIAODA_API = 'https://miaoda-search.patime.workers.dev';
+    console.log('[MIAODA] API URL:', MIAODA_API);
 
   async function handleMiaodaSearch() {
     const keyword = el.miaodaKeyword.value.trim();
