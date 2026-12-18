@@ -10,18 +10,6 @@ const cacheData = {
     { "id": "app-xxx8", "name": "狼人杀-AI创客家崇州", "project": "狼人杀", "img": "" },
     { "id": "app-xxx9", "name": "八仙！——AI创客家崇州", "project": "八仙", "img": "" },
     { "id": "app-xxx10", "name": "近义词大冒险-AI创客家崇州", "project": "近义词", "img": "" }
-  ],
-  "AI创客家": [
-    { "id": "app-yyy1", "name": "AI神话故事生成器-AI创客家", "project": "AI神话故事", "img": "" },
-    { "id": "app-yyy2", "name": "战火前线-AI创客家", "project": "战火前线", "img": "" },
-    { "id": "app-yyy3", "name": "赤壁.三国-AI创客家", "project": "赤壁三国", "img": "" },
-    { "id": "app-yyy4", "name": "四角洲行动-青少年AI创客家-小南街", "project": "四角洲行动", "img": "" },
-    { "id": "app-yyy5", "name": "百角洲行动——AI创客家", "project": "百角洲行动", "img": "" },
-    { "id": "app-yyy6", "name": "贪吃蛇大作战-青少年AI创客家-小南街", "project": "贪吃蛇大作战", "img": "" },
-    { "id": "app-yyy7", "name": "枪战射击游戏-青少年AI创客家619", "project": "枪战射击", "img": "" },
-    { "id": "app-yyy8", "name": "超级跑酷-青少年AI创客家-小南街", "project": "超级跑酷", "img": "" },
-    { "id": "app-yyy9", "name": "跑酷-青少年AI创客家-小南街", "project": "跑酷", "img": "" },
-    { "id": "app-yyy10", "name": "逃离豆包-青少年AI创客家-小南街", "project": "逃离豆包", "img": "" }
   ]
 };
 
