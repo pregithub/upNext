@@ -21,55 +21,49 @@ export default {
       const html = await response.text();
       
       const results = [];
-      
-      const imgMatches = html.match(/<img[^>]+src="([^"]+)"/g) || [];
-      const appIdMatches = html.match(/app-([a-zA-Z0-9]+)/g) || [];
-      const nameMatches = html.match(/alt="([^"]+)"/g) || [];
-      
       const seen = new Set();
+
+      // 解析SSR内容中的应用卡片
+      // 格式: <a href="/apps/app-xxx" class="app-item"><h3>标题</h3><p>描述</p></a>
+      const appItemRegex = /<a\s+href="(\/apps\/app-[^"]+)"\s+class="app-item"[^>]*>[\s\S]*?<h3>([^<]+)<\/h3>[\s\S]*?<p>([^<]*)<\/p>/g;
+      let match;
       
-      for (let i = 0; i < Math.min(imgMatches.length, 50); i++) {
-        const imgMatch = imgMatches[i];
-        const srcMatch = imgMatch.match(/src="([^"]+)"/);
-        if (!srcMatch) continue;
+      while ((match = appItemRegex.exec(html)) !== null && results.length < 30) {
+        const href = match[1];
+        const title = match[2]?.trim() || '';
+        const desc = match[3]?.trim() || '';
         
-        let imgUrl = srcMatch[1];
-        if (imgUrl.startsWith('//')) {
-          imgUrl = 'https:' + imgUrl;
-        }
-        if (!imgUrl.includes('miaoda.cn') && !imgUrl.startsWith('http')) continue;
+        const appIdMatch = href.match(/app-([a-zA-Z0-9]+)/);
+        const appId = appIdMatch ? appIdMatch[1] : '';
+        const id = `app-${appId}`;
         
-        const appIdMatch = appIdMatches[i] ? appIdMatches[i].replace('app-', '') : '';
-        const nameMatch = nameMatches[i] ? nameMatches[i].replace(/alt="/, '').replace(/"/, '') : '';
+        const key = id + '-' + title;
         
-        const id = `app-${appIdMatch}`;
-        const key = id + '-' + nameMatch;
-        
-        if (seen.has(key) || !imgUrl) continue;
-        seen.add(key);
-        
-        if (imgUrl && nameMatch) {
+        if (title && !seen.has(key)) {
+          seen.add(key);
           results.push({
             id,
-            name: nameMatch,
-            project: nameMatch,
-            img: imgUrl
+            name: title,
+            project: desc || title,
+            img: ''
           });
         }
       }
 
-      const titleMatches = html.match(/<a[^>]+href="\/apps\/app-([^"]+)"[^>]*>([^<]+)/g) || [];
-      for (const match of titleMatches.slice(0, 30)) {
-        const hrefMatch = match.match(/href="\/apps\/app-([^"]+)"/);
-        const textMatch = match.match(/>([^<]+)</);
-        
-        if (hrefMatch && textMatch) {
-          const appId = hrefMatch[1];
-          const title = textMatch[1].trim();
+      // 如果上面的正则没匹配到，尝试备用解析方式
+      if (results.length === 0) {
+        const altRegex = /<a[^>]+href="(\/apps\/app-[^"]+)"[^>]*>[\s\S]*?<h3>([^<]+)<\/h3>/g;
+        while ((match = altRegex.exec(html)) !== null && results.length < 30) {
+          const href = match[1];
+          const title = match[2]?.trim() || '';
+          
+          const appIdMatch = href.match(/app-([a-zA-Z0-9]+)/);
+          const appId = appIdMatch ? appIdMatch[1] : '';
           const id = `app-${appId}`;
+          
           const key = id + '-' + title;
           
-          if (!seen.has(key) && title && title.length > 1) {
+          if (title && !seen.has(key)) {
             seen.add(key);
             results.push({
               id,
