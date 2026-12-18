@@ -2237,19 +2237,18 @@
     el.miaodaSearchBtn.disabled = true;
 
     try {
-      // 直接从秒哒获取HTML并解析
-      const response = await fetch(`https://www.miaoda.cn/?keyword=${encodeURIComponent(keyword)}`, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-        }
-      });
-      
+      // 通过 Cloudflare Worker 代理抓取秒哒（避免浏览器跨域限制）
+      const response = await fetch(`https://upnext.ckj.homes/api/search?keyword=${encodeURIComponent(keyword)}`);
+
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
-      
-      const html = await response.text();
-      const results = parseMiaodaHTML(html);
+
+      const data = await response.json();
+      if (!data || data.success === false) {
+        throw new Error((data && data.error) || "搜索接口返回异常");
+      }
+      const results = Array.isArray(data.results) ? data.results : [];
 
       el.miaodaSearchBtn.disabled = false;
 
